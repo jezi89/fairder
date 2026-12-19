@@ -3,6 +3,9 @@ spring:
     name: fairder-api
   config:
     import: optional:file:.env[.properties]
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+
 
   # Virtual threads (Java 25): a (free) own virtual thread per request. Also works with JWT validation and JPA calls.
   # If an action blocks, the JVM parks the virtual thread and uses a platform thread (carrier thread) for other work.
