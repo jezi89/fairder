@@ -54,11 +54,12 @@ public class Booking {
      * for records that existed before this column was introduced.
      */
 
-/*    @Enumerated(EnumType.STRING)
-    private BookingOrigin origin;*/
-
     protected Booking() {
         // Required by JPA to reconstruct the entity from the database.
+    }
+
+    public BookingStatus getStatus() {
+        return status;
     }
 
     public Booking(
@@ -66,8 +67,6 @@ public class Booking {
             User worker,
             BigDecimal urgencyFactor,
             BigDecimal hourlyRate,
-            //TODO: Uncomment when BookingOrigin is implemented
-            //            BookingOrigin origin,
             LocalDateTime bookedAt
     ) {
         this.shift = shift;
@@ -75,8 +74,6 @@ public class Booking {
         this.urgencyFactor = urgencyFactor;
         this.hourlyRate = hourlyRate;
         this.status = BookingStatus.CONFIRMED;
-        //TODO: Uncomment when BookingOrigin is implemented
-        //this.origin = origin;
         this.bookedAt = bookedAt;
     }
 

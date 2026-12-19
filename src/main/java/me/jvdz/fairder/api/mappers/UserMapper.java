@@ -15,8 +15,6 @@ public class UserMapper {
       user.getPrimaryRole(),
       user.getStatus(),
       user.getEmploymentType(),
-      user.getIntermediaryName(),
-      user.getIntermediaryKvkNumber(),
       user.getVerificationStatus(),
       user.getCreatedAt(),
       user.getUpdatedAt()
