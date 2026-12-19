@@ -1,11 +1,10 @@
 package me.jvdz.fairder.api.entities;
 
 import jakarta.persistence.*;
-import me.jvdz.fairder.api.dtos.EmploymentType;
+import jakarta.validation.constraints.NotBlank;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
@@ -25,9 +24,9 @@ public class User {
 
     /*
      * The Keycloak subject uniquely links the local user to the corresponding
-     * identity in Keycloak.
+     * identity in Keycloak. PW en login data are provided by Keycloak.
      */
-
+    @NotBlank
     @Column(nullable = false)
     private String keycloakSubject;
 
@@ -57,14 +56,12 @@ public class User {
      * Validation is performed against external sources such as the Dutch
      * Business Register and VIES.
      */
-
     private String kvkNumber;
-    private String btwId;
+
     /**
      * V1 contract form harness: with UITZENDPAYROLL we record the agency party as intake data. Matching, bookings,
      * timesheets and disputes deliberately remain blind to these fields.
      */
-
     private String intermediaryName;
     private String intermediaryKvKNumber;
 
@@ -72,26 +69,6 @@ public class User {
     @Column(nullable = false)
     private VerificationStatus verificationStatus = VerificationStatus.UNVERIFIED;
 
-    // TODO: Consider introducing a separate VerificationComment entity.
-    private String verificationComment;
-
-    /*
-     * Unique public code used to identify a freelancer when processing a tip.
-     * Guests do not need an account or an internal user ID.
-     */
-
-    @Column(unique = true)
-    private String tipCode;
-
-    //TODO: Uitzoeken hoe dit werkt en of we google distance matrix kunnen gebruiken. Momenteel wordt de home location opgeslagen als lat/long.
-    @Embedded
-    @AttributeOverrides({
-        @AttributeOverride(name = "latitude", column = @Column(name = "home_latitude", precision = 9, scale = 6)),
-        @AttributeOverride(name = "longitude", column = @Column(name = "home_longitude", precision = 9, scale = 6)),
-    })
-    private GeoPoint homeLocation;
-
-    private String homeAddressText;
 
     @CreationTimestamp
     private LocalDateTime createdAt;
@@ -103,7 +80,8 @@ public class User {
      * JPA requires a protected no-argument constructor to reconstruct entities
      * from database records.
      */
-    protected User() {}
+    protected User() {
+    }
 
     public User(String keycloakSubject, String email, String displayName, UserPrimaryRole primaryRole) {
         this.keycloakSubject = keycloakSubject;
@@ -111,6 +89,10 @@ public class User {
         this.displayName = displayName;
         this.primaryRole = primaryRole;
         this.status = UserStatus.ACTIVE;
+    }
+
+    public Long getId() {
+        return id;
     }
 
     public LocalDateTime getUpdatedAt() {
@@ -121,6 +103,10 @@ public class User {
         return createdAt;
     }
 
+    public String getKeycloakSubject() {
+        return keycloakSubject;
+    }
+
     public String getEmail() {
         return email;
     }
@@ -129,20 +115,28 @@ public class User {
         this.email = email;
     }
 
-    public String getIntermediaryKvkNumber() {
-        return intermediaryKvKNumber;
-    }
-
     public UserStatus getStatus() {
         return status;
+    }
+
+    public void setStatus(UserStatus status) {
+        this.status = status;
     }
 
     public UserPrimaryRole getPrimaryRole() {
         return primaryRole;
     }
 
+    public void setPrimaryRole(UserPrimaryRole primaryRole) {
+        this.primaryRole = primaryRole;
+    }
+
     public String getDisplayName() {
         return displayName;
+    }
+
+    public void setDisplayName(String displayName) {
+        this.displayName = displayName;
     }
 
     public EmploymentType getEmploymentType() {
@@ -153,18 +147,6 @@ public class User {
         this.employmentType = employmentType;
     }
 
-    /*
-     * The user's home location is stored as geographic coordinates.
-     * Distance calculations may be added at a later stage.
-     */
-
-    public GeoPoint getHomeLocation() {
-        return homeLocation;
-    }
-
-    public void setHomeLocation(GeoPoint homeLocation) {
-        this.homeLocation = homeLocation;
-    }
 
     public String getIntermediaryKvKNumber() {
         return intermediaryKvKNumber;
@@ -198,52 +180,17 @@ public class User {
         this.verificationStatus = verificationStatus;
     }
 
-    public String getTipCode() {
-        return tipCode;
-    }
-
-    public void setTipCode(String tipCode) {
-        this.tipCode = tipCode;
-    }
-
     /**
-     * Returns the latitude of the user's home location.
-     *
-     * @return the latitude, or {@code null} if no home location is set
+     * Replaces the external identity reference after a verified Keycloak
+     * account was recreated. The service layer guards this operation with
+     * verified-email and role checks; exposing a generic public setter would
+     * make that security-sensitive intent too easy to miss.
      */
-    public BigDecimal getHomeLatitude() {
-        return homeLocation == null ? null : homeLocation.latitude();
+    public void relinkKeycloakSubject(String keycloakSubject) {
+        this.keycloakSubject = keycloakSubject;
     }
 
-    public void setHomeLatitude(BigDecimal homeLatitude) {
-        this.homeLocation = GeoPoint.of(homeLatitude, homeLocation == null ? null : homeLocation.longitude());
-    }
 
-    public BigDecimal getHomeLongitude() {
-        return homeLocation == null ? null : homeLocation.longitude();
-    }
-
-    public void setHomeLongitude(BigDecimal homeLongitude) {
-        this.homeLocation = GeoPoint.of(homeLocation == null ? null : homeLocation.latitude(), homeLongitude);
-    }
-
-    public String getHomeAddressText() {
-        return homeAddressText;
-    }
-
-    public void setHomeAddressText(String homeAddressText) {
-        this.homeAddressText = homeAddressText;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public String getKeycloakSubject() {
-        return keycloakSubject;
-    }
 }
+
+

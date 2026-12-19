@@ -4,16 +4,11 @@ import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDateTime;
-import java.util.HashSet;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
+
 
 /**
  * A group of workers who can be considered for reserve-priority matching.
- *
- * <p>Besides its members, a pool can define a geographic boundary and centroid.
- * This allows Fairder to assign and present pools based on a worker's location
- * while keeping manually managed pools valid when no geographic data exists.</p>
  */
 @Entity
 @Table(name = "reserve_pools")
@@ -28,25 +23,53 @@ public class ReservePool {
 
     private String description;
 
-    //TODO membership als eigen model modelleren en Jdoc schrijven
+
     @ManyToMany
     @JoinTable(
             name = "pool_members",
             joinColumns = @JoinColumn(name = "pool_id"),
-            inverseJoinColumns = @JoinColumn(name = "user_id")
+            inverseJoinColumns =
+            @JoinColumn(name = "user_id")
     )
     private Set<User> members = new HashSet<>();
+
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "employer_id", nullable = false)
+    private User employer;
 
     @CreationTimestamp
     private LocalDateTime createdAt;
 
+    // 1. Lege constructor — verplicht voor JPA/Hibernate om rijen uit de DB in te laden
     protected ReservePool() {
-        // JPA
     }
 
-    public ReservePool(String name, String description) {
+    public ReservePool(String name, String description, User employer) {
         this.name = name;
         this.description = description;
+        this.employer = employer;
+    }
+
+    public User getEmployer() {
+        return employer;
+    }
+
+    public Set<User> getMembers() {
+        return members;
+    }
+
+    public void addMember(User user) {
+        members.add(user);
+    }
+
+    public void removeMember(User user) {
+        members.remove(user);
+    }
+
+    public boolean hasMember(Long userId) {
+        return members.stream()
+                .anyMatch(member -> Objects.equals(member.getId(), userId));
     }
 
     public Long getId() {
@@ -69,37 +92,8 @@ public class ReservePool {
         this.description = description;
     }
 
-    public Set<User> getMembers() {
-        return members;
-    }
-
     public LocalDateTime getCreatedAt() {
         return createdAt;
-    }
-
-    //TODO Poolmembership implementeren
-    public void addMember(User user) {
-        members.add(user);
-    }
-
-    //TODO Deze logica bouwen
-
-    public void removeMember(User user) {
-        members.removeIf(member -> Objects.equals(member.getId(), user.getId()));
-    }
-
-    /**
-     * Checks membership by database identifier instead of object reference.
-     *
-     * <p>The same database row can be represented by separate Java instances
-     * when entities originate from different persistence contexts.</p>
-     *
-     * @param userId the worker identifier to look up
-     * @return {@code true} when the worker belongs to this pool
-     */
-    public boolean hasMember(Long userId) {
-        return members.stream().anyMatch(member -> Objects.equals(member.getId(), userId));
-
     }
 
 }

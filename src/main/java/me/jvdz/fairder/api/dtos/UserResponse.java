@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 import me.jvdz.fairder.api.entities.UserPrimaryRole;
 import me.jvdz.fairder.api.entities.UserStatus;
 import me.jvdz.fairder.api.entities.VerificationStatus;
+import me.jvdz.fairder.api.entities.EmploymentType;
 
 /**
  * Read-only API representation of a Fairder user profile.
@@ -20,8 +21,6 @@ public record UserResponse(
     UserPrimaryRole primaryRole,
     UserStatus status,
     EmploymentType employmentType,
-    String IntermediaryName,
-    String intermediaryKvkNumber,
     VerificationStatus verificationStatus,
     LocalDateTime createdAt,
     LocalDateTime updatedAt
