@@ -28,8 +28,7 @@ public class FileDocument {
     @Column(nullable = false)
     private String contentType;
 
-    // @Lob vertelt JPA dat een veld een groot object is
-    @Lob
+
     @Column(nullable = false, columnDefinition = "bytea")
     private byte[] content;
 

@@ -27,7 +27,7 @@ public class User {
      * identity in Keycloak. PW en login data are provided by Keycloak.
      */
     @NotBlank
-    @Column(nullable = false)
+    @Column(nullable = false, unique = true)
     private String keycloakSubject;
 
     @Column(unique = true)
@@ -178,16 +178,6 @@ public class User {
 
     public void setVerificationStatus(VerificationStatus verificationStatus) {
         this.verificationStatus = verificationStatus;
-    }
-
-    /**
-     * Replaces the external identity reference after a verified Keycloak
-     * account was recreated. The service layer guards this operation with
-     * verified-email and role checks; exposing a generic public setter would
-     * make that security-sensitive intent too easy to miss.
-     */
-    public void relinkKeycloakSubject(String keycloakSubject) {
-        this.keycloakSubject = keycloakSubject;
     }
 
 
