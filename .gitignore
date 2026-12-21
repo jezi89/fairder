@@ -14,7 +14,10 @@ target/
 .sts4-cache
 
 ### IntelliJ IDEA ###
-.idea
+# Alleen gedeelde formatter-instellingen worden gecommit.
+.idea/*
+!.idea/google-java-format.xml
+!.idea/prettier.xml
 *.iws
 *.iml
 *.ipr
