@@ -1,6 +1,7 @@
 package me.jvdz.fairder.api.entities;
 
 import jakarta.persistence.*;
+
 import org.hibernate.annotations.CreationTimestamp;
 
 import java.math.BigDecimal;
@@ -47,8 +48,7 @@ public class Timesheet {
     @Column(nullable = false)
     private TimesheetStatus status;
 
-    @CreationTimestamp
-    private LocalDateTime submittedAt;
+    @CreationTimestamp private LocalDateTime submittedAt;
 
     private LocalDateTime reviewedAt;
 
@@ -56,8 +56,12 @@ public class Timesheet {
         // JPA heeft een lege constructor nodig om entities uit de database op te bouwen.
     }
 
-    public Timesheet(Booking booking, LocalDateTime startTime, LocalDateTime endTime,
-                     int breakMinutes, int workedMinutes) {
+    public Timesheet(
+            Booking booking,
+            LocalDateTime startTime,
+            LocalDateTime endTime,
+            int breakMinutes,
+            int workedMinutes) {
         this.booking = booking;
         this.startTime = startTime;
         this.endTime = endTime;
@@ -117,7 +121,8 @@ public class Timesheet {
         this.reviewedAt = reviewedAt;
     }
 
-    public void resubmit(LocalDateTime startTime, LocalDateTime endTime, int breakMinutes, int workedMinutes) {
+    public void resubmit(
+            LocalDateTime startTime, LocalDateTime endTime, int breakMinutes, int workedMinutes) {
         this.startTime = startTime;
         this.endTime = endTime;
         this.breakMinutes = breakMinutes;

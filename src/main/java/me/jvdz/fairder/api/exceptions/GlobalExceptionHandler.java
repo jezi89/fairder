@@ -20,7 +20,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 @RestControllerAdvice
-//15 kant-en-klare Spring-handlers cadeau met ResponseEntityExceptionHandler
+// 15 kant-en-klare Spring-handlers cadeau met ResponseEntityExceptionHandler
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
@@ -47,7 +47,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ProblemDetail handleDataIntegrityViolation(DataIntegrityViolationException exception) {
-        return createProblem(HttpStatus.CONFLICT, "Conflict", "De gegevens botsen met bestaande data.");
+        return createProblem(
+                HttpStatus.CONFLICT, "Conflict", "De gegevens botsen met bestaande data.");
     }
 
     @ExceptionHandler(AccessDeniedException.class)
@@ -66,13 +67,12 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             MethodArgumentNotValidException ex,
             HttpHeaders headers,
             HttpStatusCode status,
-            WebRequest request
-    ) {
-        ProblemDetail detail = createProblem(
-                HttpStatus.BAD_REQUEST,
-                "Validatiefout",
-                "Eén of meer velden zijn ongeldig."
-        );
+            WebRequest request) {
+        ProblemDetail detail =
+                createProblem(
+                        HttpStatus.BAD_REQUEST,
+                        "Validatiefout",
+                        "Eén of meer velden zijn ongeldig.");
         Map<String, String> fieldErrors = new LinkedHashMap<>();
         for (FieldError fieldError : ex.getBindingResult().getFieldErrors()) {
             fieldErrors.put(fieldError.getField(), fieldError.getDefaultMessage());
@@ -86,9 +86,4 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         detail.setTitle(title);
         return detail;
     }
-
-
 }
-
-
-

@@ -15,6 +15,4 @@ public record TimesheetResponse(
         BigDecimal payoutAmount,
         TimesheetStatus status,
         LocalDateTime submittedAt,
-        LocalDateTime reviewedAt
-) {
-}
+        LocalDateTime reviewedAt) {}

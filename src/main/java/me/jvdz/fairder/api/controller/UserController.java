@@ -1,13 +1,18 @@
 package me.jvdz.fairder.api.controller;
 
+import jakarta.validation.Valid;
+
 import me.jvdz.fairder.api.dtos.UserResponse;
+import me.jvdz.fairder.api.dtos.UserStatusUpdateRequest;
 import me.jvdz.fairder.api.entities.User;
 import me.jvdz.fairder.api.mappers.UserMapper;
 import me.jvdz.fairder.api.services.UserService;
+
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/users")
@@ -25,5 +30,18 @@ public class UserController {
         User user = userService.findOrCreateCurrentUser(authentication);
         return userMapper.toResponse(user);
     }
-}
 
+    @GetMapping
+    @PreAuthorize("hasRole('ADMIN')")
+    public List<UserResponse> getAllUsers() {
+        return userService.findAllUsers().stream().map(userMapper::toResponse).toList();
+    }
+
+    @GetMapping("/{userId}/status")
+    @PreAuthorize("hasRole('ADMIN')")
+    public UserResponse updateStatus(
+            @PathVariable Long userId, @Valid @RequestBody UserStatusUpdateRequest request) {
+        User updated = userService.updateStatus(userId, request.status());
+        return userMapper.toResponse(updated);
+    }
+}

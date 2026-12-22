@@ -5,7 +5,6 @@ import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-
 @Entity
 @Table(name = "shifts")
 public class Shift {
@@ -50,11 +49,16 @@ public class Shift {
     @Column(nullable = false)
     private ShiftStatus status;
 
-    protected Shift() {
+    protected Shift() {}
 
-    }
-
-    public Shift(User employer, ReservePool reservePool, String title, String location, LocalDateTime startTime, LocalDateTime endTime, BigDecimal baseRate) {
+    public Shift(
+            User employer,
+            ReservePool reservePool,
+            String title,
+            String location,
+            LocalDateTime startTime,
+            LocalDateTime endTime,
+            BigDecimal baseRate) {
         this.employer = employer;
         this.reservePool = reservePool;
         this.title = title;
@@ -104,8 +108,6 @@ public class Shift {
     public void setStatus(ShiftStatus status) {
         this.status = status;
     }
-    //TODO: title, location, startTime, endTime, baseRate: pas toevoegen als we een PUT/PATCH endpoint bouwen om shifts te bewerken (YAGNI).
+    // TODO: title, location, startTime, endTime, baseRate: pas toevoegen als we een PUT/PATCH
+    // endpoint bouwen om shifts te bewerken (YAGNI).
 }
-
-
-

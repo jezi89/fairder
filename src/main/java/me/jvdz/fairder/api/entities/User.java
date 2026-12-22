@@ -2,6 +2,7 @@ package me.jvdz.fairder.api.entities;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
+
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
@@ -10,9 +11,8 @@ import java.time.LocalDateTime;
 /**
  * Local user entity linked to a Keycloak identity.
  *
- * <p>Keycloak handles authentication and authorization. This entity stores
- * additional application data such as the user's role, verification status
- * and contract details.</p>
+ * <p>Keycloak handles authentication and authorization. This entity stores additional application
+ * data such as the user's role, verification status and contract details.
  */
 @Entity
 @Table(name = "users")
@@ -59,31 +59,29 @@ public class User {
     private String kvkNumber;
 
     /**
-     * V1 contract form harness: with UITZENDPAYROLL we record the agency party as intake data. Matching, bookings,
-     * timesheets and disputes deliberately remain blind to these fields.
+     * V1 contract form harness: with UITZENDPAYROLL we record the agency party as intake data.
+     * Matching, bookings, timesheets and disputes deliberately remain blind to these fields.
      */
     private String intermediaryName;
+
     private String intermediaryKvKNumber;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private VerificationStatus verificationStatus = VerificationStatus.UNVERIFIED;
 
+    @CreationTimestamp private LocalDateTime createdAt;
 
-    @CreationTimestamp
-    private LocalDateTime createdAt;
-
-    @UpdateTimestamp
-    private LocalDateTime updatedAt;
+    @UpdateTimestamp private LocalDateTime updatedAt;
 
     /**
-     * JPA requires a protected no-argument constructor to reconstruct entities
-     * from database records.
+     * JPA requires a protected no-argument constructor to reconstruct entities from database
+     * records.
      */
-    protected User() {
-    }
+    protected User() {}
 
-    public User(String keycloakSubject, String email, String displayName, UserPrimaryRole primaryRole) {
+    public User(
+            String keycloakSubject, String email, String displayName, UserPrimaryRole primaryRole) {
         this.keycloakSubject = keycloakSubject;
         this.email = email;
         this.displayName = displayName;
@@ -147,7 +145,6 @@ public class User {
         this.employmentType = employmentType;
     }
 
-
     public String getIntermediaryKvKNumber() {
         return intermediaryKvKNumber;
     }
@@ -179,8 +176,4 @@ public class User {
     public void setVerificationStatus(VerificationStatus verificationStatus) {
         this.verificationStatus = verificationStatus;
     }
-
-
 }
-
-

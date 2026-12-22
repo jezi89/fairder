@@ -36,14 +36,15 @@ public class KeycloakRoleConverter implements Converter<Jwt, Collection<GrantedA
         if (!(rolesObj instanceof List<?> rolesList)) {
             return List.of();
         }
-        return rolesList.stream()                   // zet de lijst op de lopende band
-                .filter(String.class::isInstance)   // is dit tekst? zo nee: weg
-                .map(String.class::cast)            // geef het het label String
-                .filter(ALLOWED_ROLES::contains)    // is het een van mijn drie rollen? zo nee: weg
-                .distinct()                         // dubbelen weg
-                .map(role -> (GrantedAuthority) new SimpleGrantedAuthority("ROLE_" + role)) // maak er een Spring-recht van
-                .toList();                          // van de band af, in een vaste lijst
-
+        return rolesList.stream() // zet de lijst op de lopende band
+                .filter(String.class::isInstance) // is dit tekst? zo nee: weg
+                .map(String.class::cast) // geef het het label String
+                .filter(ALLOWED_ROLES::contains) // is het een van mijn drie rollen? zo nee: weg
+                .distinct() // dubbelen weg
+                .map(role ->
+                        (GrantedAuthority)
+                                new SimpleGrantedAuthority(
+                                        "ROLE_" + role)) // maak er een Spring-recht van
+                .toList(); // van de band af, in een vaste lijst
     }
-
 }

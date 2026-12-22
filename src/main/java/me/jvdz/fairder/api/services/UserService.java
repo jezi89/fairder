@@ -1,103 +1,108 @@
 package me.jvdz.fairder.api.services;
 
-import java.util.List;
-import java.util.Locale;
 import me.jvdz.fairder.api.entities.User;
 import me.jvdz.fairder.api.entities.UserPrimaryRole;
 import me.jvdz.fairder.api.entities.UserStatus;
 import me.jvdz.fairder.api.exceptions.ForbiddenOperationException;
 import me.jvdz.fairder.api.exceptions.ResourceNotFoundException;
 import me.jvdz.fairder.api.repositories.UserRepository;
+
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+import java.util.Locale;
+
 @Service
 public class UserService {
-  private final UserRepository userRepository;
+    private final UserRepository userRepository;
 
-  public UserService(UserRepository userRepository) {
-    this.userRepository = userRepository;
-  }
-
-  @Transactional
-  public User findOrCreateCurrentUser(Authentication authentication) {
-    Jwt jwt = extractJwt(authentication);
-    String subject = jwt.getSubject();
-    if (subject == null || subject.isBlank()) {
-      throw new ForbiddenOperationException("Token mist een geldige gebruiker-id (sub).");
+    public UserService(UserRepository userRepository) {
+        this.userRepository = userRepository;
     }
 
-    User user =
-        userRepository
-            .findByKeycloakSubject(subject)
-            .orElseGet(() -> createUserFromToken(jwt, authentication));
+    @Transactional
+    public User findOrCreateCurrentUser(Authentication authentication) {
+        Jwt jwt = extractJwt(authentication);
+        String subject = jwt.getSubject();
+        if (subject == null || subject.isBlank()) {
+            throw new ForbiddenOperationException("Token mist een geldige gebruiker-id (sub).");
+        }
 
-    if (user.getStatus() == UserStatus.BLOCKED) {
-      throw new ForbiddenOperationException("Dit account is geblokkeerd.");
+        User user =
+                userRepository
+                        .findByKeycloakSubject(subject)
+                        .orElseGet(() -> createUserFromToken(jwt, authentication));
+
+        if (user.getStatus() == UserStatus.BLOCKED) {
+            throw new ForbiddenOperationException("Dit account is geblokkeerd.");
+        }
+        return user;
     }
-    return user;
-  }
 
-  @Transactional(readOnly = true)
-  public List<User> findAllUsers() {
-    return userRepository.findAll();
-  }
-
-  @Transactional
-  public User updateStatus(Long userId, UserStatus status) {
-    User user =
-        userRepository
-            .findById(userId)
-            .orElseThrow(() ->
-                new ResourceNotFoundException("Gebruiker met id " + userId + " niet gevonden."));
-
-    user.setStatus(status);
-    return userRepository.save(user);
-  }
-
-  private User createUserFromToken(Jwt jwt, Authentication authentication) {
-    String email = normalizeEmail(jwt.getClaimAsString("email"));
-    String displayName = resolveDisplayName(jwt);
-    UserPrimaryRole role = extractPrimaryRole(authentication);
-    User newUser = new User(jwt.getSubject(), email, displayName, role);
-    return userRepository.save(newUser);
-  }
-
-  private Jwt extractJwt(Authentication authentication) {
-    if (authentication != null && authentication.getPrincipal() instanceof Jwt jwt) {
-      return jwt;
+    @Transactional(readOnly = true)
+    public List<User> findAllUsers() {
+        return userRepository.findAll();
     }
-    throw new IllegalStateException("Expected JWT authentication from Keycloak.");
-  }
 
-  private String resolveDisplayName(Jwt jwt) {
-    String name = jwt.getClaimAsString("name");
-    if (name != null && !name.isBlank()) {
-      return name;
-    }
-    return jwt.getClaimAsString("preferred_username");
-  }
+    @Transactional
+    public User updateStatus(Long userId, UserStatus status) {
+        User user =
+                userRepository
+                        .findById(userId)
+                        .orElseThrow(() ->
+                                new ResourceNotFoundException(
+                                        "Gebruiker met id " + userId + " niet gevonden."));
 
-  private String normalizeEmail(String email) {
-    return email == null || email.isBlank() ? null : email.trim().toLowerCase(Locale.ROOT);
-  }
+        user.setStatus(status);
+        return userRepository.save(user);
+    }
 
-  private UserPrimaryRole extractPrimaryRole(Authentication authentication) {
-    List<String> authorities =
-        authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList();
+    private User createUserFromToken(Jwt jwt, Authentication authentication) {
+        String email = normalizeEmail(jwt.getClaimAsString("email"));
+        String displayName = resolveDisplayName(jwt);
+        UserPrimaryRole role = extractPrimaryRole(authentication);
+        User newUser = new User(jwt.getSubject(), email, displayName, role);
+        return userRepository.save(newUser);
+    }
 
-    if (authorities.contains("ROLE_ADMIN")) {
-      return UserPrimaryRole.ADMIN;
+    private Jwt extractJwt(Authentication authentication) {
+        if (authentication != null && authentication.getPrincipal() instanceof Jwt jwt) {
+            return jwt;
+        }
+        throw new IllegalStateException("Expected JWT authentication from Keycloak.");
     }
-    if (authorities.contains("ROLE_EMPLOYER")) {
-      return UserPrimaryRole.EMPLOYER;
+
+    private String resolveDisplayName(Jwt jwt) {
+        String name = jwt.getClaimAsString("name");
+        if (name != null && !name.isBlank()) {
+            return name;
+        }
+        return jwt.getClaimAsString("preferred_username");
     }
-    if (authorities.contains("ROLE_WORKER")) {
-      return UserPrimaryRole.WORKER;
+
+    private String normalizeEmail(String email) {
+        return email == null || email.isBlank() ? null : email.trim().toLowerCase(Locale.ROOT);
     }
-    throw new ForbiddenOperationException("Geen geldige Fairder-rol gevonden in het token.");
-  }
+
+    private UserPrimaryRole extractPrimaryRole(Authentication authentication) {
+        List<String> authorities =
+                authentication.getAuthorities().stream()
+                        .map(GrantedAuthority::getAuthority)
+                        .toList();
+
+        if (authorities.contains("ROLE_ADMIN")) {
+            return UserPrimaryRole.ADMIN;
+        }
+        if (authorities.contains("ROLE_EMPLOYER")) {
+            return UserPrimaryRole.EMPLOYER;
+        }
+        if (authorities.contains("ROLE_WORKER")) {
+            return UserPrimaryRole.WORKER;
+        }
+        throw new ForbiddenOperationException("Geen geldige Fairder-rol gevonden in het token.");
+    }
 }

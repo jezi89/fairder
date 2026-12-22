@@ -2,6 +2,7 @@ package me.jvdz.fairder.api.repositories;
 
 import me.jvdz.fairder.api.entities.Timesheet;
 import me.jvdz.fairder.api.entities.TimesheetStatus;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -17,7 +18,8 @@ public interface TimesheetRepository extends JpaRepository<Timesheet, Long> {
      * navigeren via booking.worker.keycloakSubject: TimesheetService kent
      * bewust geen UserRepository en checkt eigendom altijd op subject-niveau.
      */
-    @Query("""
+    @Query(
+            """
             select t
             from Timesheet t
             where t.booking.worker.keycloakSubject = :subject
@@ -30,13 +32,14 @@ public interface TimesheetRepository extends JpaRepository<Timesheet, Long> {
      * status (SUBMITTED) op de shifts van deze opdrachtgever, oudste eerst
      * zodat de langst wachtende bovenaan staat.
      */
-    @Query("""
+    @Query(
+            """
             select t
             from Timesheet t
             where t.booking.shift.employer.keycloakSubject = :subject
               and t.status = :status
             order by t.submittedAt asc, t.id asc
             """)
-    List<Timesheet> findByEmployerSubjectAndStatus(@Param("subject") String subject,
-                                                   @Param("status") TimesheetStatus status);
+    List<Timesheet> findByEmployerSubjectAndStatus(
+            @Param("subject") String subject, @Param("status") TimesheetStatus status);
 }
