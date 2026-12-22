@@ -59,7 +59,10 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(Exception.class)
     public ProblemDetail handleUnexpected(Exception exception) {
         log.error("Unexpected error occurred", exception);
-        return createProblem(HttpStatus.INTERNAL_SERVER_ERROR, "Interne fout", "Er ging iets mis.");
+        return createProblem(
+                HttpStatus.INTERNAL_SERVER_ERROR,
+                "Interne fout",
+                "Er is een onverwachte fout opgetreden.");
     }
 
     @Override
