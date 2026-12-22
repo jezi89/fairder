@@ -8,7 +8,6 @@ import me.jvdz.fairder.api.entities.EmploymentType;
 
 /**
  * Read-only API representation of a Fairder user profile.
- *
  * <p>This DTO exposes the Keycloak link, profile details, role, employment
  * context, verification state, and audit timestamps. It deliberately contains
  * no credentials because authentication is handled by Keycloak.</p>
