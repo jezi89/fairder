@@ -3,6 +3,7 @@ package me.jvdz.fairder.api.services;
 import me.jvdz.fairder.api.entities.User;
 import me.jvdz.fairder.api.entities.UserPrimaryRole;
 import me.jvdz.fairder.api.entities.UserStatus;
+import me.jvdz.fairder.api.exceptions.BusinessRuleConflictException;
 import me.jvdz.fairder.api.exceptions.ForbiddenOperationException;
 import me.jvdz.fairder.api.exceptions.ResourceNotFoundException;
 import me.jvdz.fairder.api.repositories.UserRepository;
@@ -40,16 +41,27 @@ public class UserService {
         if (user.getStatus() == UserStatus.BLOCKED) {
             throw new ForbiddenOperationException("Dit account is geblokkeerd.");
         }
+
+        UserPrimaryRole tokenRole = extractPrimaryRole(authentication);
+        if (user.getPrimaryRole() != tokenRole) {
+            user.setPrimaryRole(tokenRole);
+        }
         return user;
     }
 
-    @Transactional(readOnly = true)
-    public List<User> findAllUsers() {
+    @Transactional
+    public List<User> findAllUsers(Authentication authentication) {
+        findOrCreateCurrentUser(authentication); // Ensure the current user exists and is valid
         return userRepository.findAll();
     }
 
     @Transactional
-    public User updateStatus(Long userId, UserStatus status) {
+    public User updateStatus(Long userId, UserStatus status, Authentication authentication) {
+        User currentUser = findOrCreateCurrentUser(authentication);
+        if (currentUser.getId().equals(userId)) {
+            throw new BusinessRuleConflictException("Je kunt je eigen status niet wijzigen.");
+        }
+
         User user =
                 userRepository
                         .findById(userId)

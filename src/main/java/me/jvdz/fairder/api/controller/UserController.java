@@ -33,15 +33,19 @@ public class UserController {
 
     @GetMapping
     @PreAuthorize("hasRole('ADMIN')")
-    public List<UserResponse> getAllUsers() {
-        return userService.findAllUsers().stream().map(userMapper::toResponse).toList();
+    public List<UserResponse> getAllUsers(Authentication authentication) {
+        return userService.findAllUsers(authentication).stream()
+                .map(userMapper::toResponse)
+                .toList();
     }
 
-    @GetMapping("/{userId}/status")
+    @PatchMapping("/{userId}/status")
     @PreAuthorize("hasRole('ADMIN')")
     public UserResponse updateStatus(
-            @PathVariable Long userId, @Valid @RequestBody UserStatusUpdateRequest request) {
-        User updated = userService.updateStatus(userId, request.status());
+            @PathVariable Long userId,
+            @Valid @RequestBody UserStatusUpdateRequest request,
+            Authentication authentication) {
+        User updated = userService.updateStatus(userId, request.status(), authentication);
         return userMapper.toResponse(updated);
     }
 }

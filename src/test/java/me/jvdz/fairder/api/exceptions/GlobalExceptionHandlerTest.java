@@ -1,11 +1,13 @@
 package me.jvdz.fairder.api.exceptions;
 
-import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.security.access.AccessDeniedException;
 
 class GlobalExceptionHandlerTest {
 
@@ -81,5 +83,30 @@ class GlobalExceptionHandlerTest {
         // Assert
         assertThat(result.getStatus()).isEqualTo(HttpStatus.CONFLICT.value());
         assertThat(result.getTitle()).isEqualTo("Conflict");
+
+        //
+    }
+
+    @Test
+    void handleAccessDeniedException_rethrowsAccessDeniedException() {
+        // Arrange
+        AccessDeniedException exception = new AccessDeniedException("Forbidden");
+
+        // Act & Assert
+        assertThatThrownBy(() -> handler.handleAccessDeniedException(exception))
+                .isSameAs(exception);
+    }
+
+    @Test
+    void handleUnexpected_returns500ProblemDetailWitoutLeakingDetails() {
+        // Arrange
+        Exception exception = new Exception("sensitive internal SQL error");
+
+        // Act
+        ProblemDetail result = handler.handleUnexpected(exception);
+
+        // Assert
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR.value());
+        assertThat(result.getDetail()).isEqualTo("Er is een onverwachte fout opgetreden.");
     }
 }
