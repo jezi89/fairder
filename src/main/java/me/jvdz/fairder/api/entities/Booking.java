@@ -8,10 +8,9 @@ import java.time.LocalDateTime;
 /**
  * Represents one worker's booking for a shift.
  *
- * <p>A shift may have several booking records over time, for example after a
- * cancellation. The rule that a shift can have only one active booking is
- * enforced by {@code BookingService}, which obtains a pessimistic lock on the
- * shift before creating a booking.</p>
+ * <p>A shift may have several booking records over time, for example after a cancellation. The rule
+ * that a shift can have only one active booking is enforced by {@code BookingService}, which
+ * obtains a pessimistic lock on the shift before creating a booking.
  */
 @Entity
 @Table(name = "bookings")
@@ -47,7 +46,6 @@ public class Booking {
 
     private LocalDateTime bookedAt;
 
-
     /*
      * Records how this booking entered the option cycle. Only DIRECT_MATCH
      * consumes one open-booking option. A null value represents DIRECT_MATCH
@@ -67,8 +65,7 @@ public class Booking {
             User worker,
             BigDecimal urgencyFactor,
             BigDecimal hourlyRate,
-            LocalDateTime bookedAt
-    ) {
+            LocalDateTime bookedAt) {
         this.shift = shift;
         this.worker = worker;
         this.urgencyFactor = urgencyFactor;
@@ -105,5 +102,4 @@ public class Booking {
         this.status = status;
         return this;
     }
-
 }

@@ -1,7 +1,4 @@
 spring:
-  docker:
-    compose:
-      enabled: false
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/fairder}
     username: ${DB_USERNAME:fairder}

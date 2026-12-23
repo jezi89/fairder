@@ -1,15 +1,13 @@
 package me.jvdz.fairder.api.entities;
 
 import jakarta.persistence.*;
+
 import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDateTime;
 import java.util.*;
 
-
-/**
- * A group of workers who can be considered for reserve-priority matching.
- */
+/** A group of workers who can be considered for reserve-priority matching. */
 @Entity
 @Table(name = "reserve_pools")
 public class ReservePool {
@@ -23,27 +21,21 @@ public class ReservePool {
 
     private String description;
 
-
     @ManyToMany
     @JoinTable(
             name = "pool_members",
             joinColumns = @JoinColumn(name = "pool_id"),
-            inverseJoinColumns =
-            @JoinColumn(name = "user_id")
-    )
+            inverseJoinColumns = @JoinColumn(name = "user_id"))
     private Set<User> members = new HashSet<>();
-
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "employer_id", nullable = false)
     private User employer;
 
-    @CreationTimestamp
-    private LocalDateTime createdAt;
+    @CreationTimestamp private LocalDateTime createdAt;
 
     // 1. Lege constructor — verplicht voor JPA/Hibernate om rijen uit de DB in te laden
-    protected ReservePool() {
-    }
+    protected ReservePool() {}
 
     public ReservePool(String name, String description, User employer) {
         this.name = name;
@@ -68,8 +60,7 @@ public class ReservePool {
     }
 
     public boolean hasMember(Long userId) {
-        return members.stream()
-                .anyMatch(member -> Objects.equals(member.getId(), userId));
+        return members.stream().anyMatch(member -> Objects.equals(member.getId(), userId));
     }
 
     public Long getId() {
@@ -95,6 +86,4 @@ public class ReservePool {
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
-
 }
-

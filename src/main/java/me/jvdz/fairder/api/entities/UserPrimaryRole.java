@@ -4,5 +4,4 @@ public enum UserPrimaryRole {
     WORKER,
     EMPLOYER,
     ADMIN,
-    UNKNOWN,
 }

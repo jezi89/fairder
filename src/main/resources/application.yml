@@ -29,17 +29,7 @@ spring:
         jwt:
           issuer-uri: http://localhost:9090/realms/fairder
           audiences: account
-      client:
-        registration:
-          keycloak:
-            client-id: fairder-demo-web
-            client-secret: ${DEV_FAIRDER_API_WEB_SECRET:}
-            authorization-grant-type: authorization_code
-            scope: openid,profile,email,roles
-            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
-        provider:
-          keycloak:
-            issuer-uri: http://localhost:9090/realms/fairder
+
 
 fairder:
   security:

@@ -1,27 +1,27 @@
 package me.jvdz.fairder.api.dtos;
 
-import java.time.LocalDateTime;
+import me.jvdz.fairder.api.entities.EmploymentType;
 import me.jvdz.fairder.api.entities.UserPrimaryRole;
 import me.jvdz.fairder.api.entities.UserStatus;
 import me.jvdz.fairder.api.entities.VerificationStatus;
-import me.jvdz.fairder.api.entities.EmploymentType;
+
+import java.time.LocalDateTime;
 
 /**
  * Read-only API representation of a Fairder user profile.
  *
- * <p>This DTO exposes the Keycloak link, profile details, role, employment
- * context, verification state, and audit timestamps. It deliberately contains
- * no credentials because authentication is handled by Keycloak.</p>
+ * <p>This DTO exposes the Keycloak link, profile details, role, employment context, verification
+ * state, and audit timestamps. It deliberately contains no credentials because authentication is
+ * handled by Keycloak.
  */
 public record UserResponse(
-    Long id,
-    String keycloakSubject,
-    String email,
-    String displayName,
-    UserPrimaryRole primaryRole,
-    UserStatus status,
-    EmploymentType employmentType,
-    VerificationStatus verificationStatus,
-    LocalDateTime createdAt,
-    LocalDateTime updatedAt
-) {}
+        Long id,
+        String keycloakSubject,
+        String email,
+        String displayName,
+        UserPrimaryRole primaryRole,
+        UserStatus status,
+        EmploymentType employmentType,
+        VerificationStatus verificationStatus,
+        LocalDateTime createdAt,
+        LocalDateTime updatedAt) {}
