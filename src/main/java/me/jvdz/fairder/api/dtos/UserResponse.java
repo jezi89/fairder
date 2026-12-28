@@ -22,6 +22,8 @@ public record UserResponse(
         UserPrimaryRole primaryRole,
         UserStatus status,
         EmploymentType employmentType,
+        String kvkNumber,
         VerificationStatus verificationStatus,
+        String verificationReason,
         LocalDateTime createdAt,
         LocalDateTime updatedAt) {}

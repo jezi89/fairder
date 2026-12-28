@@ -51,24 +51,14 @@ public class User {
     @Enumerated(EnumType.STRING)
     private EmploymentType employmentType;
 
-    /*
-     * The Chamber of Commerce number and VAT ID are stored as text.
-     * Validation is performed against external sources such as the Dutch
-     * Business Register and VIES.
-     */
     private String kvkNumber;
-
-    /**
-     * V1 contract form harness: with UITZENDPAYROLL we record the agency party as intake data.
-     * Matching, bookings, timesheets and disputes deliberately remain blind to these fields.
-     */
-    private String intermediaryName;
-
-    private String intermediaryKvKNumber;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private VerificationStatus verificationStatus = VerificationStatus.UNVERIFIED;
+
+    @Column(length = 500)
+    private String verificationReason;
 
     @CreationTimestamp private LocalDateTime createdAt;
 
@@ -145,22 +135,6 @@ public class User {
         this.employmentType = employmentType;
     }
 
-    public String getIntermediaryKvKNumber() {
-        return intermediaryKvKNumber;
-    }
-
-    public void setIntermediaryKvKNumber(String intermediaryKvKNumber) {
-        this.intermediaryKvKNumber = intermediaryKvKNumber;
-    }
-
-    public String getIntermediaryName() {
-        return intermediaryName;
-    }
-
-    public void setIntermediaryName(String intermediaryName) {
-        this.intermediaryName = intermediaryName;
-    }
-
     public String getKvkNumber() {
         return kvkNumber;
     }
@@ -175,5 +149,13 @@ public class User {
 
     public void setVerificationStatus(VerificationStatus verificationStatus) {
         this.verificationStatus = verificationStatus;
+    }
+
+    public String getVerificationReason() {
+        return verificationReason;
+    }
+
+    public void setVerificationReason(String verificationReason) {
+        this.verificationReason = verificationReason;
     }
 }
