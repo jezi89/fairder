@@ -43,25 +43,24 @@ public class FileDocumentService {
     @Transactional
     public DocumentResponse uploadDocument(
             MultipartFile file, DocumentType documentType, Authentication authentication) {
-        {
-            User owner = userService.findOrCreateCurrentUser(authentication);
-            validateFileMetadata(file, documentType);
 
-            byte[] content = readBytes(file);
-            if (!startsWithPdfMagicBytes(content)) {
-                throw new BadRequestException("Het bestand is geen geldig PDF-bestand.");
-            }
+        User owner = userService.findOrCreateCurrentUser(authentication);
+        validateFileMetadata(file, documentType);
 
-            FileDocument document =
-                    new FileDocument(
-                            owner,
-                            documentType,
-                            normalizeFileName(file.getOriginalFilename()),
-                            PDF_CONTENT_TYPE,
-                            content);
-            FileDocument saved = fileDocumentRepository.save(document);
-            return fileDocumentMapper.toResponse(saved);
+        byte[] content = readBytes(file);
+        if (!startsWithPdfMagicBytes(content)) {
+            throw new BadRequestException("Het bestand is geen geldig PDF-bestand.");
         }
+
+        FileDocument document =
+                new FileDocument(
+                        owner,
+                        documentType,
+                        normalizeFileName(file.getOriginalFilename()),
+                        PDF_CONTENT_TYPE,
+                        content);
+        FileDocument saved = fileDocumentRepository.save(document);
+        return fileDocumentMapper.toResponse(saved);
     }
 
     @Transactional
