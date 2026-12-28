@@ -11,4 +11,8 @@ public interface ReservePoolRepository extends JpaRepository<ReservePool, Long> 
     List<ReservePool> findAllByOrderByNameAsc();
 
     List<ReservePool> findAllByEmployerIdOrderByNameAsc(Long employerId);
+
+    List<ReservePool> findByMembersIdOrderByNameAsc(Long workerId);
+
+    boolean existsByNameIgnoreCase(String name);
 }

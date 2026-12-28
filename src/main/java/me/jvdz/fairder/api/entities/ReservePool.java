@@ -51,18 +51,6 @@ public class ReservePool {
         return members;
     }
 
-    public void addMember(User user) {
-        members.add(user);
-    }
-
-    public void removeMember(User user) {
-        members.remove(user);
-    }
-
-    public boolean hasMember(Long userId) {
-        return members.stream().anyMatch(member -> Objects.equals(member.getId(), userId));
-    }
-
     public Long getId() {
         return id;
     }
@@ -85,5 +73,19 @@ public class ReservePool {
 
     public LocalDateTime getCreatedAt() {
         return createdAt;
+    }
+
+    public void addMember(User user) {
+        if (!hasMember(user.getId())) {
+            members.add(user);
+        }
+    }
+
+    public void removeMember(User user) {
+        members.removeIf(member -> Objects.equals(member.getId(), user.getId()));
+    }
+
+    public boolean hasMember(Long userId) {
+        return members.stream().anyMatch(member -> Objects.equals(member.getId(), userId));
     }
 }
