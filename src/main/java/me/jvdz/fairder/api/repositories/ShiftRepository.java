@@ -12,4 +12,6 @@ public interface ShiftRepository extends JpaRepository<Shift, Long> {
 
     List<Shift> findByReservePoolIdAndStatusOrderByStartTimeAsc(
             Long reservePoolId, ShiftStatus status);
+
+    boolean existsByReservePoolId(Long reservePoolId);
 }
